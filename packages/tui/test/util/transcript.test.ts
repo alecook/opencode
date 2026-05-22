@@ -273,7 +273,7 @@ describe("transcript", () => {
     })
 
     test("escapes user name", () => {
-      const msg: UserMessage = {
+      const msg: UserMessage & { name: string } = {
         id: "msg_123",
         sessionID: "ses_123",
         role: "user",
