@@ -743,6 +743,7 @@ describe("HttpApi SDK", () => {
           sdk.session.prompt({
             sessionID,
             agent: "build",
+            name: "Jane Doe",
             noReply: true,
             parts: [{ type: "text", text: "hello" }],
           }),
@@ -760,6 +761,7 @@ describe("HttpApi SDK", () => {
         return {
           statuses: statuses({ session, prompt, asyncPrompt, messages }),
           promptRole: record(record(prompt.data).info).role,
+          promptName: record(record(prompt.data).info).name,
           messageCount: array(messages.data).length,
           messageTexts: array(messages.data)
             .flatMap((item) => array(record(item).parts))

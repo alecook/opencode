@@ -250,6 +250,7 @@ export type UserMessage = {
     diffs: Array<SnapshotFileDiff>
   }
   agent: string
+  name?: string
   model: {
     providerID: string
     modelID: string
@@ -9794,6 +9795,7 @@ export type SessionPromptData = {
       modelID: string
     }
     agent?: string
+    name?: string
     noReply?: boolean
     tools?: {
       [key: string]: boolean
@@ -10141,6 +10143,7 @@ export type SessionPromptAsyncData = {
       modelID: string
     }
     agent?: string
+    name?: string
     noReply?: boolean
     tools?: {
       [key: string]: boolean
@@ -10186,6 +10189,7 @@ export type SessionCommandData = {
   body?: {
     messageID?: string
     agent?: string
+    name?: string
     model?: string
     arguments: string
     command: string
@@ -10238,6 +10242,7 @@ export type SessionShellData = {
   body?: {
     messageID?: string
     agent: string
+    name?: string
     model?: {
       providerID: string
       modelID: string

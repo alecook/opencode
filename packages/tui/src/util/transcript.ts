@@ -52,7 +52,7 @@ export function formatMessage(
   let result = ""
 
   if (msg.role === "user") {
-    const name = userDisplayName(msg)
+    const name = msg.name?.trim()
     result += name ? `## User (${escapeMarkdown(name)})\n\n` : `## User\n\n`
   } else {
     result += formatAssistantHeader(msg, options.assistantMetadata, providers ?? options.providers)
@@ -112,14 +112,6 @@ export function formatPart(part: Part, options: TranscriptOptions): string {
   return ""
 }
 
-function userDisplayName(msg: UserMessage) {
-  if (!("name" in msg)) return undefined
-  const name = msg.name
-  if (typeof name !== "string") return undefined
-  if (!name.trim()) return undefined
-  return name
-}
-
 function escapeMarkdown(value: string) {
-  return value.replaceAll(/([\\`*_{}\[\]()#+\-.!|>])/g, "\\$1")
+  return value.replaceAll(/[\\`*_{}[\]()#+\-.!|>]/g, "\\$&")
 }

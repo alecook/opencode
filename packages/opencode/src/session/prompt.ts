@@ -473,6 +473,7 @@ const layer = Layer.effect(
               time: { created: Date.now() },
               role: "user",
               agent: input.agent,
+              name: input.name,
               model: { providerID: model.providerID, modelID: model.modelID },
             }
             yield* sessions.updateMessage(userMsg)
@@ -660,6 +661,7 @@ const layer = Layer.effect(
         time: { created: Date.now() },
         tools: input.tools,
         agent: ag.name,
+        name: input.name,
         model: {
           providerID: model.providerID,
           modelID: model.modelID,
@@ -1468,6 +1470,7 @@ const layer = Layer.effect(
         messageID: input.messageID,
         model: userModel,
         agent: userAgent,
+        name: input.name,
         parts,
         variant: input.variant,
       })
@@ -1496,11 +1499,14 @@ const ModelRef = Schema.Struct({
   modelID: ModelV2.ID,
 })
 
+const UserName = Schema.Trim.check(Schema.isNonEmpty()).check(Schema.isMaxLength(64))
+
 export const PromptInput = Schema.Struct({
   sessionID: SessionID,
   messageID: Schema.optional(MessageID),
   model: Schema.optional(ModelRef),
   agent: Schema.optional(Schema.String),
+  name: Schema.optional(UserName),
   noReply: Schema.optional(Schema.Boolean),
   tools: Schema.optional(Schema.Record(Schema.String, Schema.Boolean)).annotate({
     description:
@@ -1528,6 +1534,7 @@ export const ShellInput = Schema.Struct({
   sessionID: SessionID,
   messageID: Schema.optional(MessageID),
   agent: Schema.String,
+  name: Schema.optional(UserName),
   model: Schema.optional(ModelRef),
   command: Schema.String,
 })
@@ -1537,6 +1544,7 @@ export const CommandInput = Schema.Struct({
   messageID: Schema.optional(MessageID),
   sessionID: SessionID,
   agent: Schema.optional(Schema.String),
+  name: Schema.optional(UserName),
   model: Schema.optional(Schema.String),
   arguments: Schema.String,
   command: Schema.String,

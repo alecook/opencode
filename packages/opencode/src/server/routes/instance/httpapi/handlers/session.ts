@@ -39,6 +39,11 @@ import {
 import { PermissionNotFoundError } from "../errors"
 import * as SessionError from "./session-errors"
 
+function headerUserName(request: HttpServerRequest.HttpServerRequest) {
+  const name = request.headers["x-opencode-user"]?.trim()
+  return name ? name.slice(0, 64) : undefined
+}
+
 const tryParseJson = (text: string) =>
   Effect.try({
     try: () => JSON.parse(text) as unknown,
@@ -297,9 +302,12 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       payload: typeof PromptPayload.Type
     }) {
       yield* requireSession(ctx.params.sessionID)
+      const request = yield* HttpServerRequest.HttpServerRequest
+      const name = headerUserName(request)
       const message = yield* promptSvc
         .prompt({
           ...ctx.payload,
+          ...(name ? { name } : {}),
           sessionID: ctx.params.sessionID,
         })
         .pipe(Effect.mapError(() => new HttpApiError.BadRequest({})))
@@ -313,7 +321,9 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       payload: typeof PromptPayload.Type
     }) {
       yield* requireSession(ctx.params.sessionID)
-      yield* promptSvc.prompt({ ...ctx.payload, sessionID: ctx.params.sessionID }).pipe(
+      const request = yield* HttpServerRequest.HttpServerRequest
+      const name = headerUserName(request)
+      yield* promptSvc.prompt({ ...ctx.payload, ...(name ? { name } : {}), sessionID: ctx.params.sessionID }).pipe(
         Effect.catchCause((cause) =>
           Effect.gen(function* () {
             yield* Effect.logError("prompt_async failed", { sessionID: ctx.params.sessionID, cause })
@@ -333,8 +343,10 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       payload: typeof CommandPayload.Type
     }) {
       yield* requireSession(ctx.params.sessionID)
+      const request = yield* HttpServerRequest.HttpServerRequest
+      const name = headerUserName(request)
       return yield* promptSvc
-        .command({ ...ctx.payload, sessionID: ctx.params.sessionID })
+        .command({ ...ctx.payload, ...(name ? { name } : {}), sessionID: ctx.params.sessionID })
         .pipe(Effect.mapError(() => new HttpApiError.BadRequest({})))
     })
 
@@ -343,7 +355,11 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       payload: typeof ShellPayload.Type
     }) {
       yield* requireSession(ctx.params.sessionID)
-      return yield* SessionError.mapBusy(promptSvc.shell({ ...ctx.payload, sessionID: ctx.params.sessionID }))
+      const request = yield* HttpServerRequest.HttpServerRequest
+      const name = headerUserName(request)
+      return yield* SessionError.mapBusy(
+        promptSvc.shell({ ...ctx.payload, ...(name ? { name } : {}), sessionID: ctx.params.sessionID }),
+      )
     })
 
     const revert = Effect.fn("SessionHttpApi.revert")(function* (ctx: {

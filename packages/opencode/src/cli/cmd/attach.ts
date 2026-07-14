@@ -42,6 +42,11 @@ export const AttachCommand = cmd({
         type: "string",
         describe: "basic auth username (defaults to OPENCODE_SERVER_USERNAME or 'opencode')",
       })
+      .option("name", {
+        alias: ["n"],
+        type: "string",
+        describe: "display name for messages sent while attached",
+      })
       .option("mini", {
         type: "boolean",
         describe: "start the minimal interactive interface",
@@ -85,6 +90,7 @@ export const AttachCommand = cmd({
         directory,
         password: args.password,
         username: args.username,
+        name: args.name,
         continue: args.continue,
         session: args.session,
         fork: args.fork,
@@ -111,7 +117,11 @@ export const AttachCommand = cmd({
       return
     }
 
-    const headers = ServerAuth.headers({ password: args.password, username: args.username })
+    const name = args.name?.trim().slice(0, 64)
+    const headers = {
+      ...ServerAuth.headers({ password: args.password, username: args.username }),
+      ...(name ? { "x-opencode-user": name } : {}),
+    }
     const config = await TuiConfig.get()
 
     try {

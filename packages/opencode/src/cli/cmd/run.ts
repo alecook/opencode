@@ -201,6 +201,11 @@ export const RunCommand = effectCmd({
         type: "string",
         describe: "basic auth username (defaults to OPENCODE_SERVER_USERNAME or 'opencode')",
       })
+      .option("name", {
+        alias: ["n"],
+        type: "string",
+        describe: "display name for messages sent while attached",
+      })
       .option("dir", {
         type: "string",
         describe: "directory to run in, path on remote server if attaching",
@@ -343,8 +348,12 @@ export const RunCommand = effectCmd({
           process.exit(1)
         }
       })()
+      const name = args.name?.trim().slice(0, 64)
       const attachHeaders = args.attach
-        ? ServerAuth.headers({ password: args.password, username: args.username })
+        ? {
+            ...ServerAuth.headers({ password: args.password, username: args.username }),
+            ...(name ? { "x-opencode-user": name } : {}),
+          }
         : undefined
       const attachSDK = (dir?: string) => {
         return createOpencodeClient({
@@ -963,6 +972,7 @@ type MiniCommandInput = {
   attach?: string
   password?: string
   username?: string
+  name?: string
   continue?: boolean
   session?: string
   fork?: boolean
@@ -993,6 +1003,7 @@ export async function runMini(input: MiniCommandInput) {
     attach: input.attach,
     password: input.password,
     username: input.username,
+    name: input.name,
     dir: input.directory,
     port: undefined,
     variant: undefined,

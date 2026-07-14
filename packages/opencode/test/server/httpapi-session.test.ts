@@ -717,6 +717,34 @@ describe("session HttpApi", () => {
   )
 
   it.instance(
+    "labels attached user prompts from the request header",
+    () =>
+      Effect.gen(function* () {
+        const test = yield* TestInstance
+        const session = yield* createSession({ title: "attached user" })
+        const message = yield* requestJson<SessionV1.WithParts>(
+          pathFor(SessionPaths.prompt, { sessionID: session.id }),
+          {
+            method: "POST",
+            headers: {
+              "x-opencode-directory": test.directory,
+              "x-opencode-user": "  Jane Doe  ",
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({
+              agent: "build",
+              noReply: true,
+              parts: [{ type: "text", text: "hello" }],
+            }),
+          },
+        )
+
+        expect(message.info).toMatchObject({ role: "user", name: "Jane Doe" })
+      }),
+    { git: true, config: { formatter: false, lsp: false } },
+  )
+
+  it.instance(
     "serves lifecycle mutation routes",
     () =>
       Effect.gen(function* () {

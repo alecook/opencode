@@ -344,6 +344,7 @@ export const User = Schema.Struct({
     }),
   ),
   agent: Schema.String,
+  name: Schema.optional(Schema.String),
   model: Schema.Struct({
     providerID: Provider.ID,
     modelID: Model.ID,
